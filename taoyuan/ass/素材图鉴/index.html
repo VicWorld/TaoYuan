@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>像素素材图鉴 · 标准农场素材合集</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%230e0f13'/%3E%3Crect x='1' y='1' width='6' height='6' fill='%23ffcc4d'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%230e0f13'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"></div>
+      <div class="brand-text">
+        <div class="brand-title">像素素材图鉴</div>
+        <div class="brand-sub" id="brandSub"></div>
+      </div>
+    </div>
+
+    <label class="search">
+      <i class="ico" data-icon="search"></i>
+      <input id="search" type="text" placeholder="搜索中文名、动作、食材、文件夹…" autocomplete="off" spellcheck="false">
+      <kbd id="searchKbd">/</kbd>
+      <button class="search-clear" id="searchClear" title="清空">×</button>
+    </label>
+
+    <div class="seg" id="modeSeg">
+      <button data-mode="cat" class="on">分类</button>
+      <button data-mode="pack">素材包</button>
+      <button data-mode="fav">收藏</button>
+    </div>
+
+    <nav id="nav" class="nav"></nav>
+
+    <div class="side-foot">
+      <div class="hint"><kbd>Ctrl</kbd> + 滚轮 缩放 · <kbd>/</kbd> 搜索</div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="top-count" id="topCount"></div>
+      <div class="spacer"></div>
+      <div class="tools">
+        <button class="chip" id="animOnly" title="只显示带序列帧或动图的素材"><i class="ico" data-icon="film"></i><span class="lbl">仅动画</span></button>
+        <button class="chip" id="playAll" title="网格中所有动画同时播放（关闭时为悬停播放）"><i class="ico" data-icon="play"></i><span class="lbl">全部播放</span></button>
+        <button class="chip on" id="groupToggle" title="按文件夹分组显示"><i class="ico" data-icon="folder"></i><span class="lbl">分组</span></button>
+        <div class="dropdown" id="packFilterWrap">
+          <button class="chip" id="packFilterBtn"><i class="ico" data-icon="box"></i><span id="packFilterLabel">全部素材包</span><i class="caret"></i></button>
+          <div class="menu" id="packMenu"></div>
+        </div>
+        <div class="zoom" title="Ctrl + 滚轮 也可以缩放">
+          <button class="icon-btn" id="zoomOut" title="缩小"><i class="ico" data-icon="minus"></i></button>
+          <input type="range" id="zoomRange" min="56" max="360" step="1">
+          <button class="icon-btn" id="zoomIn" title="放大"><i class="ico" data-icon="plus"></i></button>
+          <span class="zoom-val" id="zoomVal">100%</span>
+        </div>
+      </div>
+    </header>
+
+    <section id="gridWrap" tabindex="0">
+      <div id="gridSizer"></div>
+      <div id="grid"></div>
+      <div class="empty hidden" id="empty">
+        <div class="empty-art"></div>
+        <div class="empty-title">没有找到匹配的素材</div>
+        <div class="empty-sub" id="emptySub"></div>
+      </div>
+    </section>
+
+    <div class="zoom-hud" id="zoomHud"></div>
+  </main>
+</div>
+
+<div id="viewer" class="viewer hidden" aria-hidden="true">
+  <div class="v-backdrop" id="vBackdrop"></div>
+  <div class="v-panel">
+    <div class="v-stage bg-checker" id="vStage">
+      <img id="vGif" class="v-gif hidden" alt="" draggable="false">
+      <canvas id="vCanvas"></canvas>
+      <div class="v-toolbar">
+        <div class="seg small" id="vModeSeg">
+          <button data-vmode="anim" class="on"><i class="ico" data-icon="film"></i>动画</button>
+          <button data-vmode="sheet"><i class="ico" data-icon="grid"></i>整图</button>
+        </div>
+        <div class="seg small" id="vBgSeg" title="背景">
+          <button data-bg="checker" title="棋盘格"><i class="ico" data-icon="checker"></i></button>
+          <button data-bg="dark" title="深色"><i class="sw sw-dark"></i></button>
+          <button data-bg="light" title="浅色"><i class="sw sw-light"></i></button>
+          <button data-bg="green" title="草地绿"><i class="sw sw-green"></i></button>
+        </div>
+        <button class="icon-btn" id="vGridBtn" title="显示网格 (G)"><i class="ico" data-icon="grid"></i></button>
+      </div>
+      <div class="v-zoombar">
+        <button class="icon-btn" id="vZoomOut" title="缩小 (-)"><i class="ico" data-icon="minus"></i></button>
+        <button class="zoom-pill" id="vZoomVal" title="点击：适应窗口 / 原始大小">100%</button>
+        <button class="icon-btn" id="vZoomIn" title="放大 (+)"><i class="ico" data-icon="plus"></i></button>
+        <button class="icon-btn" id="vFit" title="适应窗口 (F)"><i class="ico" data-icon="fit"></i></button>
+      </div>
+      <button class="v-nav prev" id="vPrev" title="上一个 (←)"><i class="ico" data-icon="left"></i></button>
+      <button class="v-nav next" id="vNext" title="下一个 (→)"><i class="ico" data-icon="right"></i></button>
+      <div class="v-tip" id="vTip"><kbd>Ctrl</kbd>+滚轮 缩放 · 拖拽 平移 · <kbd>空格</kbd> 播放/暂停 · <kbd>←</kbd><kbd>→</kbd> 切换</div>
+    </div>
+
+    <aside class="v-side">
+      <div class="v-head">
+        <div class="v-title-row">
+          <h2 id="vTitle"></h2>
+          <button class="icon-btn star" id="vStar" title="收藏 (S)"><i class="ico" data-icon="star"></i></button>
+          <button class="icon-btn" id="vClose" title="关闭 (Esc)"><i class="ico" data-icon="close"></i></button>
+        </div>
+        <div class="v-tags" id="vTags"></div>
+        <div class="v-path" id="vPath"></div>
+      </div>
+
+      <div class="v-scroll">
+        <section class="v-sec" id="vAnimSec">
+          <div class="v-sec-title">序列帧动画<span class="v-sec-meta" id="vFrameMeta"></span></div>
+          <div class="player">
+            <button class="play-btn" id="vPlay" title="播放/暂停 (空格)"></button>
+            <button class="icon-btn" id="vStepPrev" title="上一帧 (,)"><i class="ico" data-icon="stepl"></i></button>
+            <button class="icon-btn" id="vStepNext" title="下一帧 (.)"><i class="ico" data-icon="stepr"></i></button>
+            <div class="fps">
+              <span>速度</span>
+              <input type="range" id="vFps" min="1" max="30" value="8">
+              <b id="vFpsVal">8 帧/秒</b>
+            </div>
+          </div>
+          <div class="frames" id="vFrames"></div>
+          <div class="v-sub-title" id="vRowsTitle">动作行 <span>（↑↓ 切换）</span></div>
+          <div class="rows" id="vRows"></div>
+          <div class="seg small wide" id="vPlayModeSeg">
+            <button data-pm="row" class="on">按行播放</button>
+            <button data-pm="all">全部帧连播</button>
+          </div>
+        </section>
+
+        <section class="v-sec hidden" id="vGifSec">
+          <div class="v-sec-title">GIF 动态演示图<span class="v-sec-meta" id="vGifMeta"></span></div>
+          <p class="muted" style="margin-bottom:0">此文件为作者附带的 GIF 综合动作效果演示图，左侧画布正在实时循环播放，可直接缩放与拖拽查看细节。</p>
+        </section>
+
+        <section class="v-sec hidden" id="vStaticSec">
+          <div class="v-sec-title">静态图片 / 图集</div>
+          <p class="muted">此素材为静态图集、建筑或图块集。如需按固定网格切分单格预览，可点击下方按钮开启网格切分：</p>
+          <button class="btn" id="vForceAnim"><i class="ico" data-icon="film"></i>按网格序列切分预览</button>
+        </section>
+
+        <section class="v-sec" id="vFrameSec">
+          <div class="v-sec-title">帧尺寸<span class="v-sec-meta">可随时手动调整切分尺寸</span></div>
+          <div class="frame-size">
+            <label>宽<input type="number" id="vFw" min="1"></label>
+            <span class="x">×</span>
+            <label>高<input type="number" id="vFh" min="1"></label>
+            <button class="btn ghost" id="vFrameAuto" title="恢复默认识别">重置</button>
+          </div>
+          <div class="presets" id="vPresets"></div>
+        </section>
+
+        <section class="v-sec hidden" id="vListSec">
+          <div class="v-sec-title">包含物品中文清单<span class="v-sec-meta" id="vListMeta"></span></div>
+          <div class="item-list" id="vList"></div>
+        </section>
+
+        <section class="v-sec">
+          <div class="v-sec-title">文件信息</div>
+          <dl class="info" id="vInfo"></dl>
+          <div class="actions">
+            <button class="btn" id="vCopyPath"><i class="ico" data-icon="copy"></i>复制完整路径</button>
+            <button class="btn" id="vCopyRel"><i class="ico" data-icon="copy"></i>复制相对路径</button>
+            <a class="btn" id="vOpen" target="_blank" rel="noopener"><i class="ico" data-icon="open"></i>新标签打开</a>
+            <a class="btn" id="vDownload" download><i class="ico" data-icon="download"></i>下载原图</a>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="data/assets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
